@@ -1,0 +1,102 @@
+1:db.createCollection("books",{validator:{$jsonSchema:{required:["title"]}}})
+
+2:db.authors.insertOne({name:"author1",nationality:"British"})
+
+3:db.createCollection("logs",{capped:true,size:1024*1024})
+
+4:db.books.createIndex({title:1})
+
+5:db.books.insertOne({title:"book1",author:"ali","year":1937,geners:["Fantasy","Adventure"]})
+
+6:db.books.insertMany([{
+        title: "Future",
+        author: "George Orwell",
+        year: 2020,
+        genres: [
+            "Science Fiction"
+        ]
+    },
+    {
+        title: "To kill a Mockingbird",
+        author: "Harper Lee",
+        year: 1960,
+        genres: [
+            "Classic",
+            "Fiction"
+        ]
+    },
+    {
+        title: "Brave New World",
+        author: "Aldous Huxley",
+        year: 2006,
+        genres: [
+            "Dystopian",
+            "Science Fiction"
+        ]
+    }])
+
+
+
+7:db.logs.insertOne({book_id:"69a2431ddc1dc47f03a183dc",action:"borrowed"})
+
+
+8:db.books.updateOne({title:"Future"},{$set:{year:2022}})
+
+
+9:db.books.find({title:"Brave New World"})
+
+10:db.books.find({year:{$gte:1990,$lte:2020}})
+
+11:db.books.find({genres:{$elemMatch:{$eq:"Science Fiction"}}})
+
+12:db.books.find().sort({ year: -1 }).skip(2).limit(3)
+
+13:db.books.find({year:{$type:"int"}})
+
+14:db.books.find({genres:{$nin:["Science Fiction","Horror"]}})
+
+
+15:db.books.deleteMany({year:{$lt:2000}})
+
+
+16:db.books.aggregate([
+  {$match:{year:{$gt:2000}}},
+  {$sort:{year:-1}}
+])
+
+17:db.books.aggregate([
+  {$match:{year:{$gt:2000}}},
+  {$project:{year:1,author:1,_id:0,title:1}}
+])
+
+
+
+18:db.books.aggregate([
+  { $unwind: "$genres" },
+  { $project: { _id: 0, title: 1, author: 1, genre: "$genres" } }
+])
+
+
+
+19:db.logs.aggregate([
+  {
+    $lookup: {
+      from: "books",
+      localField: "book_id",
+      foreignField: "_id",
+      as: "book_details"
+    }
+  },
+  {
+    $project: {
+      _id: 0,
+      action: 1,
+      book_details: {
+        title: 1,
+        author: 1,
+        year: 1
+      }
+    }
+  }
+])
+
